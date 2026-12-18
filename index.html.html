@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VRV Aircon | Your comfort is our priority</title>
+  <meta name="description" content="VRV Aircon — Residential, Light-Commercial & Commercial HVAC Design, Supply, Execution & Pan-India AMC since 2021." />
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            navy: '#2B328C',
+            'navy-dark': '#1E2469',
+            cyanbrand: '#29ABE2'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Leaflet.js Interactive Map CDN -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Animated Hero Cool-Airflow Wave */
+    @keyframes airflowDrift {
+      0% { transform: translateX(0); }
+      50% { transform: translateX(-28px); }
+      100% { transform: translateX(0); }
+    }
+    .airflow-wave {
+      animation: airflowDrift 10s ease-in-out infinite;
+    }
+
+    /* Floating Geometric Accents */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .float-slow {
+      animation: floatSlow 6s ease-in-out infinite;
+    }
+
+    /* Enterprise Clients Horizontal Marquee */
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 55s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+
+    /* Card Hover Polish */
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-3px);
+      border-color: #29ABE2;
+    }
+
+    /* Leaflet Map & Dark Mode Tile Inversion */
+    #indiaMap {
+      background-color: #E0F2FE;
+      z-index: 1;
+    }
+    #indiaMap .leaflet-tile-pane {
+      filter: saturate(0.85) brightness(1.03) contrast(0.96);
+    }
+    .dark #indiaMap {
+      background-color: #0F172A;
+    }
+    .dark #indiaMap .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(88%);
+    }
+
+    /* Custom Leaflet Pin Markers */
+    .vrv-pin-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .vrv-pin-ring {
+      position: absolute;
+      border-radius: 9999px;
+      animation: pinPulse 2s ease-out infinite;
+      pointer-events: none;
+    }
+    @keyframes pinPulse {
+      0% { transform: scale(1); opacity: 0.75; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .vrv-pin-dot {
+      border-radius: 9999px;
+      transition: transform 0.18s ease;
+    }
+    .vrv-pin-wrap:hover .vrv-pin-dot {
+      transform: scale(1.22);
+    }
+
+    /* Range Slider Styling */
+    input[type="range"] {
+      accent-color: #29ABE2;
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+    }
+
+    /* Smooth Scroll-Reveal Animations */
+    .reveal,
+    .reveal-left,
+    .reveal-right {
+      opacity: 0;
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .reveal {
+      transform: translateY(28px);
+    }
+    .reveal-left {
+      transform: translateX(-28px);
+    }
+    .reveal-right {
+      transform: translateX(28px);
+    }
+    .reveal.is-visible,
+    .reveal-left.is-visible,
+    .reveal-right.is-visible {
+      opacity: 1;
+      transform: translate(0, 0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal,
+      .reveal-left,
+      .reveal-right {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-[#29ABE2]/30">
+
+  <!-- ==================== 1. HEADER & STICKY NAVBAR ==================== -->
+  <header class="sticky top-0 z-50 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <!-- Custom Heart-Shaped Handshake SVG Logo -->
+      <a href="#home" class="flex items-center gap-3 shrink-0" aria-label="VRV Aircon Home">
+        <svg class="w-11 h-11 shrink-0" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VRV Aircon Heart-Handshake Logo">
+          <path d="M59 31C48 18 28 19 19 32C11 44 13 60 25 71L54 98C57 101 62 101 65 98L69 94C64 89 58 84 53 79L41 67C37 63 37 56 41 52L59 34V31Z" fill="#2B328C" />
+          <path d="M61 31C72 18 92 19 101 32C109 44 107 60 95 71L66 98C63 101 58 101 55 98L48 91L79 60C83 56 83 49 79 45L61 34V31Z" fill="#29ABE2" />
+          <path d="M52 58L60 50C63 47 68 47 71 50C74 53 74 58 71 61L63 69" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" />
+          <path d="M46 64L54 56" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+          <circle cx="28" cy="83" r="4.2" fill="#29ABE2" />
+          <circle cx="37" cy="91" r="4.2" fill="#29ABE2" />
+          <circle cx="46" cy="99" r="4.2" fill="#29ABE2" />
+        </svg>
+        <div class="leading-tight">
+          <div class="text-lg sm:text-xl font-extrabold tracking-tight text-[#2B328C] dark:text-white">
+            VRV <span class="text-[#29ABE2]">Aircon</span>
+          </div>
+          <div class="text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-slate-400 tracking-wide">
+            Your comfort is our priority
+          </div>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden xl:flex items-center gap-5 text-sm font-semibold text-slate-700 dark:text-slate-200">
+        <a href="#home" class="hover:text-[#29ABE2] transition-colors">Home</a>
+        <a href="#about" class="hover:text-[#29ABE2] transition-colors">About</a>
+        <a href="#services" class="hover:text-[#29ABE2] transition-colors">Services</a>
+        <a href="#verticals" class="hover:text-[#29ABE2] transition-colors">Verticals</a>
+        <a href="#brands" class="hover:text-[#29ABE2] transition-colors">Brands</a>
+        <a href="#clients" class="hover:text-[#29ABE2] transition-colors">Clients</a>
+        <a href="#team" class="hover:text-[#29ABE2] transition-colors">Team</a>
+        <a href="#india-presence" class="hover:text-[#29ABE2] transition-colors">India Map</a>
+        <a href="#contact" class="hover:text-[#29ABE2] transition-colors">Contact</a>
+      </nav>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="themeToggle" type="button" aria-label="Toggle dark mode" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:border-[#29ABE2] transition-colors">
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+
+        <a href="#contact" class="hidden sm:inline-flex items-center px-4 py-2.5 rounded-xl bg-[#2B328C] hover:bg-[#1E2469] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">
+          Get a Quote
+        </a>
+
+        <button id="mobileMenuBtn" type="button" aria-label="Open menu" class="xl:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div id="mobileDrawer" class="hidden xl:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-4 space-y-2 shadow-lg">
+      <a href="#home" class="mobile-link block px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Home</a>
+      <a href="#about" class="mobile-link block px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">About</a>
+      <a href="#services" class="mobile-link block px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Services</a>
+      <a href="#verticals" class="mobile-link block px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Verticals</a>
+      <a href="#brands" class="mobile-link block px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Brands</a>
+      <a href="#clients" class="mobile-link block px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Clients</a>
+      <a href="#team" class="mobile-link block px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Team</a>
+      <a href="#india-presence" class="mobile-link block px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">India Map</a>
+      <a href="#contact" class="mobile-link block px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Contact</a>
+    </div>
+  </header>
+
+  <!-- ==================== 2. HERO SECTION (#home) ==================== -->
+  <section id="home" class="relative overflow-hidden bg-slate-950 text-white">
+    <!-- Full-Bleed Hero Background Video (Crystal Clear) -->
+    <video autoplay muted loop playsinline class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none">
+      <source src="Home.mp4" type="video/mp4" />
+      <source src="Home.webm" type="video/webm" />
+      <source src="Home.mov" type="video/quicktime" />
+    </video>
+    <!-- Neutral Light Dark Overlay (keeps white text readable without blue washout) -->
+    <div class="absolute inset-0 bg-black/45 pointer-events-none"></div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-semibold tracking-wide text-sky-200 mb-6">
+          <span class="w-2 h-2 rounded-full bg-[#29ABE2] animate-pulse"></span>
+          Pan-India HVAC Engineering &amp; Solutions Since 2021
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12]">
+          Engineering Comfort <span class="text-[#29ABE2]">Across India</span>
+        </h1>
+
+        <p class="mt-5 text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
+          Residential, Light-Commercial &amp; Commercial HVAC design, supply, execution &amp; pan-India AMC since 2021 — backed by 34+ years of trusted industry leadership.
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3 sm:gap-4">
+          <a href="#contact" class="px-6 py-3.5 rounded-xl bg-[#29ABE2] hover:bg-sky-400 text-slate-950 font-extrabold text-sm shadow-lg transition-colors">
+            Get a Quote
+          </a>
+          <a href="#calculator" class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold text-sm transition-colors">
+            Calculate AC Tonnage
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Stats Strip -->
+      <div class="mt-14 grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm p-5">
+          <div class="text-2xl sm:text-3xl font-extrabold text-[#29ABE2]">34+</div>
+          <div class="text-xs sm:text-sm text-slate-200 font-medium mt-1">Years Founder Experience</div>
+        </div>
+        <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm p-5">
+          <div class="text-2xl sm:text-3xl font-extrabold text-[#29ABE2]">7+</div>
+          <div class="text-xs sm:text-sm text-slate-200 font-medium mt-1">Regional Offices</div>
+        </div>
+        <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm p-5">
+          <div class="text-2xl sm:text-3xl font-extrabold text-[#29ABE2]">9+</div>
+          <div class="text-xs sm:text-sm text-slate-200 font-medium mt-1">Global Brands</div>
+        </div>
+        <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm p-5">
+          <div class="text-2xl sm:text-3xl font-extrabold text-[#29ABE2]">31+</div>
+          <div class="text-xs sm:text-sm text-slate-200 font-medium mt-1">Enterprise Clients</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. ABOUT US (#about) ==================== -->
+  <section id="about" class="py-16 sm:py-20 bg-slate-100/70 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-5 reveal-left">
+          <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#29ABE2]">About Us</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mt-2">
+            Built by HVAC Engineers for Lasting Comfort
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-4 leading-relaxed">
+            Conceptualized and started in 2021, VRV Aircon is headquartered in Mumbai with a pan-India execution footprint serving residential, semi-commercial, and commercial premises.
+          </p>
+
+          <div class="mt-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2B328C] to-[#29ABE2] text-white font-extrabold text-xl flex items-center justify-center shrink-0">
+              KV
+            </div>
+            <div>
+              <h3 class="font-extrabold text-slate-900 dark:text-white">K Venkatesan</h3>
+              <p class="text-xs font-semibold text-[#29ABE2]">Founder &amp; Managing Director</p>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">34+ years in HVAC &bull; Carrier &amp; Midea group alumni</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm reveal-right">
+          <div class="flex flex-col sm:flex-row gap-6 items-start">
+            <!-- Tabbed Content -->
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap gap-2 mb-6 border-b border-slate-200 dark:border-slate-800 pb-4">
+                <button type="button" onclick="switchAboutTab('vision')" id="tab-vision" class="about-tab px-4 py-2 rounded-xl text-xs font-bold bg-[#2B328C] text-white transition-colors">Vision</button>
+                <button type="button" onclick="switchAboutTab('mission')" id="tab-mission" class="about-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors">Mission</button>
+                <button type="button" onclick="switchAboutTab('founder')" id="tab-founder" class="about-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors">Founder</button>
+                <button type="button" onclick="switchAboutTab('message')" id="tab-message" class="about-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors">Founder Message</button>
+              </div>
+              <div id="aboutTabContent" class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed space-y-3"></div>
+            </div>
+
+            <!-- Right-side Founder Portrait -->
+            <div class="w-full sm:w-48 md:w-52 shrink-0 flex flex-col items-center">
+              <div class="relative w-full aspect-[4/5] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-md bg-gradient-to-br from-[#2B328C] to-[#29ABE2]">
+                <img src="Screenshot 2026-12-17 162041_3.png" alt="K Venkatesan - Founder & Managing Director, VRV Aircon" class="w-full h-full object-cover object-top" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+                <div class="hidden w-full h-full items-center justify-center text-white font-extrabold text-4xl tracking-wider bg-gradient-to-br from-[#2B328C] to-[#29ABE2]">KV</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. SERVICES & 3-STEP / 7-STEP PROCESS (#services) ==================== -->
+  <section id="services" class="py-16 sm:py-20 bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10 reveal">
+        <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#29ABE2]">Our Services</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mt-2">Design &rarr; Execution &rarr; Maintenance &amp; AMC</h2>
+      </div>
+
+      <!-- 3-Step Process Strip -->
+      <div class="grid md:grid-cols-3 gap-5 mb-10 reveal">
+        <div class="rounded-2xl bg-[#2B328C] text-white p-6">
+          <div class="text-xs font-bold text-[#29ABE2] uppercase tracking-wider">Step 01</div>
+          <h3 class="text-lg font-extrabold mt-1">Design &amp; Engineering</h3>
+          <p class="text-xs text-slate-200 mt-2 leading-relaxed">Preliminary site visits, heat load calculations, system selection, and itemized BOQ proposals.</p>
+        </div>
+        <div class="rounded-2xl bg-[#1E2469] text-white p-6">
+          <div class="text-xs font-bold text-[#29ABE2] uppercase tracking-wider">Step 02</div>
+          <h3 class="text-lg font-extrabold mt-1">Supply &amp; Execution</h3>
+          <p class="text-xs text-slate-200 mt-2 leading-relaxed">Genuine multi-brand supply, skilled piping/ducting installation, and safe commissioning.</p>
+        </div>
+        <div class="rounded-2xl bg-[#0c4a6e] text-white p-6">
+          <div class="text-xs font-bold text-[#29ABE2] uppercase tracking-wider">Step 03</div>
+          <h3 class="text-lg font-extrabold mt-1">Maintenance &amp; AMC</h3>
+          <p class="text-xs text-slate-200 mt-2 leading-relaxed">Warranty maintenance, rapid breakdown support, and custom pan-India AMC contracts.</p>
+        </div>
+      </div>
+
+      <!-- 7-Step Detailed Workflow -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 reveal" style="transition-delay: 120ms;">
+        <div class="card-hover rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+          <span class="text-xs font-extrabold text-[#29ABE2]">01</span>
+          <h4 class="font-bold text-slate-900 dark:text-white mt-2 text-sm">Preliminary Site Visits</h4>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">Inspection of layouts, ceiling heights, and outdoor unit placement.</p>
+        </div>
+        <div class="card-hover rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+          <span class="text-xs font-extrabold text-[#29ABE2]">02</span>
+          <h4 class="font-bold text-slate-900 dark:text-white mt-2 text-sm">Heat Load Calculations</h4>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">Workings covering occupancy, glazing, lighting, and ventilation loads.</p>
+        </div>
+        <div class="card-hover rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+          <span class="text-xs font-extrabold text-[#29ABE2]">03</span>
+          <h4 class="font-bold text-slate-900 dark:text-white mt-2 text-sm">Equipment Selection</h4>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">Optimal capacities and configurations across trusted OEM brands.</p>
+        </div>
+        <div class="card-hover rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+          <span class="text-xs font-extrabold text-[#29ABE2]">04</span>
+          <h4 class="font-bold text-slate-900 dark:text-white mt-2 text-sm">Optimum Cost Working</h4>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">Balancing upfront budgets with long-term energy savings.</p>
+        </div>
+        <div class="card-hover rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+          <span class="text-xs font-extrabold text-[#29ABE2]">05</span>
+          <h4 class="font-bold text-slate-900 dark:text-white mt-2 text-sm">BOQ Proposal</h4>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">Transparent technical proposal and itemized Bill of Quantities.</p>
+        </div>
+        <div class="card-hover rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+          <span class="text-xs font-extrabold text-[#29ABE2]">06</span>
+          <h4 class="font-bold text-slate-900 dark:text-white mt-2 text-sm">Warranty Maintenance</h4>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">Scheduled preventive checks throughout the OEM warranty period.</p>
+        </div>
+        <div class="card-hover rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:col-span-2">
+          <span class="text-xs font-extrabold text-[#29ABE2]">07</span>
+          <h4 class="font-bold text-slate-900 dark:text-white mt-2 text-sm">Post-Warranty AMC Services</h4>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">Comprehensive and non-comprehensive Annual Maintenance Contracts for territorial, regional, and pan-India enterprise customers.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. INTERACTIVE AC TONNAGE CALCULATOR (#calculator) ==================== -->
+  <section id="calculator" class="py-16 sm:py-20 bg-slate-100/70 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10 reveal">
+        <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#29ABE2]">Quick Estimation Tool</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mt-2">Interactive AC Tonnage Calculator</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">Adjust room area, occupancy, floor level, and sun exposure for an instant TR estimate.</p>
+      </div>
+
+      <div class="grid md:grid-cols-12 gap-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm reveal" style="transition-delay: 100ms;">
+        <div class="md:col-span-7 space-y-6">
+          <div>
+            <div class="flex justify-between text-sm font-bold mb-2">
+              <label for="calcArea">Room / Floor Area (sq. ft.)</label>
+              <span id="calcAreaVal" class="text-[#2B328C] dark:text-[#29ABE2]">450 sq. ft.</span>
+            </div>
+            <input id="calcArea" type="range" min="100" max="5000" step="50" value="450" class="w-full" oninput="updateCalculator()" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-sm font-bold mb-2">
+              <label for="calcPeople">Occupancy (People)</label>
+              <span id="calcPeopleVal" class="text-[#2B328C] dark:text-[#29ABE2]">6 people</span>
+            </div>
+            <input id="calcPeople" type="range" min="1" max="100" step="1" value="6" class="w-full" oninput="updateCalculator()" />
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="calcFloor" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Floor Level</label>
+              <select id="calcFloor" onchange="updateCalculator()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-semibold">
+                <option value="0.95">Ground Floor</option>
+                <option value="1.0" selected>Middle Floor</option>
+                <option value="1.15">Top Floor (Exposed Roof)</option>
+              </select>
+            </div>
+            <div>
+              <label for="calcSun" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Sun Exposure</label>
+              <select id="calcSun" onchange="updateCalculator()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-semibold">
+                <option value="0.95">Low (Shaded)</option>
+                <option value="1.0" selected>Medium (Normal)</option>
+                <option value="1.15">High (Direct West/South)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="md:col-span-5 rounded-2xl bg-gradient-to-br from-[#2B328C] to-[#0c4a6e] text-white p-6 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-200">Estimated Capacity</div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="calcResultTR" class="text-4xl sm:text-5xl font-extrabold text-[#29ABE2]">3.7</span>
+              <span class="text-lg font-bold text-slate-200">TR</span>
+            </div>
+            <div class="mt-5 pt-4 border-t border-white/15">
+              <div class="text-xs font-semibold text-sky-200">Recommended System</div>
+              <div id="calcSystem" class="text-base font-extrabold mt-1">Cassette / Ductable AC</div>
+              <p id="calcNote" class="text-xs text-slate-200 mt-1.5 leading-relaxed">Ideal for offices, showrooms, and open-plan commercial interiors.</p>
+            </div>
+          </div>
+          <a href="#contact" class="mt-6 w-full inline-flex items-center justify-center px-4 py-3 rounded-xl bg-[#29ABE2] hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition-colors">
+            Request Exact Heat-Load Survey
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. FILTERABLE VERTICALS (#verticals) ==================== -->
+  <section id="verticals" class="py-16 sm:py-20 bg-white dark:bg-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-8 reveal">
+        <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#29ABE2]">Our Verticals</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mt-2">Solutions for Every Space</h2>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-2 mb-10 reveal">
+        <button type="button" onclick="filterVerticals('all')" data-filter="all" class="vert-btn px-4 py-2 rounded-full text-xs font-bold bg-[#2B328C] text-white transition-colors">All</button>
+        <button type="button" onclick="filterVerticals('residential')" data-filter="residential" class="vert-btn px-4 py-2 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors">Residential</button>
+        <button type="button" onclick="filterVerticals('light')" data-filter="light" class="vert-btn px-4 py-2 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors">Light Commercial</button>
+        <button type="button" onclick="filterVerticals('commercial')" data-filter="commercial" class="vert-btn px-4 py-2 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors">Commercial</button>
+        <button type="button" onclick="filterVerticals('services')" data-filter="services" class="vert-btn px-4 py-2 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors">Air Purification &amp; Services</button>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 reveal" style="transition-delay: 100ms;">
+        <div data-cat="residential" class="vert-card card-hover rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-6">
+          <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300">Residential</span>
+          <h3 class="font-bold text-slate-900 dark:text-white mt-3">Split, Multi-Split &amp; Window ACs</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">Quiet, high-ISEER inverter cooling for luxury apartments, villas, and bungalows.</p>
+        </div>
+        <div data-cat="light" class="vert-card card-hover rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-6">
+          <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-100 text-[#2B328C] dark:bg-indigo-900/40 dark:text-indigo-200">Light Commercial</span>
+          <h3 class="font-bold text-slate-900 dark:text-white mt-3">Cassette &amp; Tower Units</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">360&deg; uniform airflow for banks, cafes, clinics, retail stores, and showrooms.</p>
+        </div>
+        <div data-cat="commercial" class="vert-card card-hover rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-6">
+          <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">Commercial</span>
+          <h3 class="font-bold text-slate-900 dark:text-white mt-3">VRF / VRV &amp; Ductable Systems</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">Centralized multi-zone climate control for offices, hospitals, and hotels.</p>
+        </div>
+        <div data-cat="services" class="vert-card card-hover rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-6">
+          <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">Air Purification &amp; Services</span>
+          <h3 class="font-bold text-slate-900 dark:text-white mt-3">AMC, Retrofits &amp; Air Purifiers</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">HEPA indoor air quality solutions, genuine spare parts, and pan-India maintenance.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 7. AIRSTAGE GALLERY SPOTLIGHT ==================== -->
+  <section class="py-14 bg-gradient-to-r from-[#2B328C] to-[#0c4a6e] text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between gap-8 reveal">
+      <div class="max-w-2xl">
+        <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider text-sky-200 mb-3">Govandi East, Mumbai Showroom</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold">Fujitsu General Airstage Gallery</h2>
+        <p class="text-sm sm:text-base text-slate-200 mt-3 leading-relaxed">
+          Experience live VRF units and advanced Japanese air-conditioning technology firsthand with our specialists to choose the ideal system for your office or residence.
+        </p>
+        <p class="text-xs sm:text-sm font-semibold text-sky-200 mt-3">
+          Shop No. 2, Thapar Suburbia, NG Acharya Marg, Govandi East, Mumbai 400088
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3 shrink-0">
+        <a href="https://www.google.com/maps/search/?api=1&query=Shop+no+2+Thapar+Suburbia+NG+Acharya+Marg+Govandi+East+Mumbai+400088" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl bg-[#29ABE2] hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition-colors">
+          Get Directions
+        </a>
+        <a href="#contact" class="px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-xs transition-colors">
+          Book Showroom Visit
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 8. PARTNER BRANDS (#brands) ==================== -->
+  <section id="brands" class="py-16 sm:py-20 bg-white dark:bg-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+        <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#29ABE2]">Partner Brands</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mt-2">Leading HVAC Brands We Work With</h2>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 reveal" style="transition-delay: 100ms;">
+        <!-- 1. O GENERAL -->
+        <div class="card-hover rounded-2xl border border-slate-200 dark:border-slate-700 bg-white h-24 flex items-center justify-center p-4 shadow-sm hover:shadow-md transition-all" aria-label="O GENERAL">
+          <svg viewBox="0 0 260 56" class="h-10 sm:h-11 w-auto max-w-full" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="O GENERAL Logo">
+            <circle cx="28" cy="28" r="21" fill="#E60012" />
+            <path d="M31.5 11.5L19.5 30.5H27.5L24.5 44.5L37 25.5H29L31.5 11.5Z" fill="#FFFFFF" />
+            <text x="58" y="38" fill="#E60012" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="31" letter-spacing="1.2">GENERAL</text>
+          </svg>
+        </div>
+
+        <!-- 2. TOSHIBA -->
+        <div class="card-hover rounded-2xl border border-slate-200 dark:border-slate-700 bg-white h-24 flex items-center justify-center p-4 shadow-sm hover:shadow-md transition-all" aria-label="TOSHIBA">
+          <svg viewBox="0 0 240 50" class="h-9 sm:h-10 w-auto max-w-full" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TOSHIBA Logo">
+            <text x="120" y="36" text-anchor="middle" fill="#FF0000" font-family="Inter, Arial Black, Arial, sans-serif" font-weight="900" font-size="36" letter-spacing="3.5">TOSHIBA</text>
+          </svg>
+        </div>
+
+        <!-- 3. MITSUBISHI ELECTRIC -->
+        <div class="card-hover rounded-2xl border border-slate-200 dark:border-slate-700 bg-white h-24 flex items-center justify-center p-4 shadow-sm hover:shadow-md transition-all" aria-label="MITSUBISHI ELECTRIC">
+          <svg viewBox="0 0 250 64" class="h-11 sm:h-12 w-auto max-w-full" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MITSUBISHI ELECTRIC Logo">
+            <polygon points="34,6 45,25 34,44 23,25" fill="#E60012" />
+            <polygon points="34,44 55,44 65,61 44,61" fill="#E60012" />
+            <polygon points="34,44 13,44 3,61 24,61" fill="#E60012" />
+            <text x="74" y="32" fill="#111827" font-family="Inter, Arial Black, Arial, sans-serif" font-weight="900" font-size="23" letter-spacing="0.8">MITSUBISHI</text>
+            <text x="74" y="56" fill="#111827" font-family="Inter, Arial Black, Arial, sans-serif" font-weight="900" font-size="23" letter-spacing="1.6">ELECTRIC</text>
+          </svg>
+        </div>
+
+        <!-- 4. HITACHI -->
+        <div class="card-hover rounded-2xl border border-slate-200 dark:border-slate-700 bg-white h-24 flex items-center justify-center p-4 shadow-sm hover:shadow-md transition-all" aria-label="HITACHI">
+          <svg viewBox="0 0 240 50" class="h-9 sm:h-10 w-auto max-w-full" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HITACHI Logo">
+            <text x="120" y="36" text-anchor="middle" fill="#000000" font-family="Inter, Arial Black, Arial, sans-serif" font-weight="900" font-size="37" letter-spacing="4">HITACHI</text>
+          </svg>
+        </div>
+
+        <!-- 5. Carrier -->
+        <div class="card-hover rounded-2xl border border-slate-200 dark:border-slate-700 bg-white h-24 flex items-center justify-center p-4 shadow-sm hover:shadow-md transition-all" aria-label="Carrier">
+          <svg viewBox="0 0 240 90" class="h-12 sm:h-14 w-auto max-w-full" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Carrier Logo">
+            <ellipse cx="120" cy="45" rx="112" ry="40" fill="#002699" />
+            <ellipse cx="120" cy="45" rx="103" ry="33" fill="none" stroke="#FFFFFF" stroke-width="2.5" />
+            <text x="120" y="59" text-anchor="middle" fill="#FFFFFF" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="44" letter-spacing="0.5">Carrier</text>
+          </svg>
+        </div>
+
+        <!-- 6. BLUE STAR -->
+        <div class="card-hover rounded-2xl border border-[#004f9f] bg-[#004f9f] h-24 flex items-center justify-center p-4 shadow-sm hover:shadow-md transition-all" aria-label="BLUE STAR">
+          <svg viewBox="0 0 260 60" class="h-10 sm:h-12 w-auto max-w-full" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BLUE STAR Logo">
+            <rect x="6" y="6" width="48" height="48" rx="2" fill="#FFFFFF" />
+            <polygon points="30,12 34.5,24.8 48,25.2 37.3,33.4 41.1,46.4 30,38.8 18.9,46.4 22.7,33.4 12,25.2 25.5,24.8" fill="none" stroke="#004f9f" stroke-width="3" stroke-linejoin="round" />
+            <text x="66" y="40" fill="#FFFFFF" font-family="Inter, Arial Black, Arial, sans-serif" font-weight="900" font-size="30" letter-spacing="2">BLUE STAR</text>
+          </svg>
+        </div>
+
+        <!-- 7. DAIKIN -->
+        <div class="card-hover rounded-2xl border border-slate-200 dark:border-slate-700 bg-white h-24 flex items-center justify-center p-4 shadow-sm hover:shadow-md transition-all" aria-label="DAIKIN">
+          <svg viewBox="0 0 250 58" class="h-10 sm:h-11 w-auto max-w-full" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DAIKIN Logo">
+            <polygon points="6,10 46,10 6,50" fill="#0084C9" />
+            <polygon points="6,10 26,10 6,30" fill="#111827" />
+            <text x="58" y="41" fill="#0084C9" font-family="Inter, Arial Black, Arial, sans-serif" font-style="italic" font-weight="900" font-size="36" letter-spacing="1.5">DAIKIN</text>
+          </svg>
+        </div>
+
+        <!-- 8. SAMSUNG -->
+        <div class="card-hover rounded-2xl border border-slate-800 bg-[#000000] h-24 flex items-center justify-center p-4 shadow-sm hover:shadow-md transition-all" aria-label="SAMSUNG">
+          <svg viewBox="0 0 260 50" class="h-9 sm:h-10 w-auto max-w-full" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SAMSUNG Logo">
+            <text x="130" y="36" text-anchor="middle" fill="#FFFFFF" font-family="Inter, Arial Black, Arial, sans-serif" font-weight="900" font-size="34" letter-spacing="3.5">S&#923;MSUNG</text>
+          </svg>
+        </div>
+
+        <!-- 9. Midea -->
+        <div class="card-hover rounded-2xl border border-slate-200 dark:border-slate-700 bg-white h-24 flex items-center justify-center p-4 shadow-sm hover:shadow-md transition-all col-span-2 sm:col-span-1" aria-label="Midea">
+          <svg viewBox="0 0 240 68" class="h-11 sm:h-12 w-auto max-w-full" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Midea Logo">
+            <path d="M56 14C34 8 12 22 10 42C8 56 18 63 32 61C47 59 58 47 64 33" stroke="#00A8E8" stroke-width="4.5" stroke-linecap="round" />
+            <text x="58" y="49" fill="#00A8E8" font-family="Inter, Arial, sans-serif" font-style="italic" font-weight="800" font-size="40" letter-spacing="-0.5">Midea</text>
+            <text x="210" y="25" fill="#00A8E8" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="13">&reg;</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 9. SELECT ENTERPRISE CUSTOMERS MARQUEE (#clients) ==================== -->
+  <section id="clients" class="py-14 bg-slate-100/70 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-800 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-8 reveal">
+      <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#29ABE2]">Trusted Across India</span>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-2">Select Enterprise Customers</h2>
+    </div>
+    <div class="relative overflow-hidden reveal" style="transition-delay: 100ms;">
+      <div id="clientMarquee" class="marquee-track flex gap-4 py-2"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 10. OUR TEAM (#team) ==================== -->
+  <section id="team" class="py-16 sm:py-20 bg-white dark:bg-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+        <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#29ABE2]">Leadership</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mt-2">Our Team</h2>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-2">Click any avatar card to preview a custom team photo from your device.</p>
+      </div>
+
+      <!-- Featured Founder Card -->
+      <div class="max-w-3xl mx-auto mb-10 rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 shadow-sm reveal">
+        <label class="cursor-pointer shrink-0 group relative" title="Click to upload photo">
+          <div id="avatar-kv" class="w-24 h-24 rounded-2xl bg-gradient-to-br from-[#2B328C] to-[#29ABE2] text-white font-extrabold text-3xl flex items-center justify-center overflow-hidden shadow-md">
+            <img src="team/Screenshot 2026-12-17 162041.png" alt="K Venkatesan - Founder & Managing Director" class="w-full h-full object-cover object-top" onerror="if(!this.dataset.alt){this.dataset.alt='1';this.src=this.src.replace(/\.png$/i,'.jpg');}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" />
+            <span class="hidden w-full h-full items-center justify-center">KV</span>
+          </div>
+          <input type="file" accept="image/*" class="hidden" onchange="previewAvatar(event, 'avatar-kv')" />
+        </label>
+        <div class="text-center sm:text-left">
+          <span class="inline-block px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-900/40 text-sky-800 dark:text-sky-300 text-[10px] font-bold uppercase tracking-wider">Founder &amp; Managing Director</span>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-2">K Venkatesan</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+            Over 34 years of exposure in the HVAC industry, having successfully led multiple business units of Carrier &amp; Midea group companies before founding VRV Aircon in 2021.
+          </p>
+        </div>
+      </div>
+
+      <!-- 6 Regional Leadership Cards -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 reveal" style="transition-delay: 100ms;">
+        <!-- Business Unit Head – Operations (Bangalore) -->
+        <label class="card-hover cursor-pointer rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-5 flex items-center gap-4">
+          <div id="avatar-blr" class="w-16 h-16 rounded-xl bg-gradient-to-br from-[#2B328C] to-[#29ABE2] text-white font-bold flex items-center justify-center shrink-0 overflow-hidden">
+            <img src="team/Screenshot 2026-12-17 161316.png" alt="Business Unit Head – Operations (Bangalore)" class="w-full h-full object-cover object-top" onerror="if(!this.dataset.alt){this.dataset.alt='1';this.src=this.src.replace(/\.png$/i,'.jpg');}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" />
+            <span class="hidden w-full h-full items-center justify-center text-sm tracking-wider">BLR</span>
+          </div>
+          <input type="file" accept="image/*" class="hidden" onchange="previewAvatar(event, 'avatar-blr')" />
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white text-sm">Business Unit Head &ndash; Operations</h4>
+            <p class="text-xs font-semibold text-[#29ABE2]">Bangalore</p>
+          </div>
+        </label>
+
+        <!-- Senior Divisional Manager Operations (Kolkata) -->
+        <label class="card-hover cursor-pointer rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-5 flex items-center gap-4">
+          <div id="avatar-ccu" class="w-16 h-16 rounded-xl bg-gradient-to-br from-[#2B328C] to-[#29ABE2] text-white font-bold flex items-center justify-center shrink-0 overflow-hidden">
+            <img src="team/Screenshot 2026-12-17 161324.png" alt="Senior Divisional Manager Operations (Kolkata)" class="w-full h-full object-cover object-top" onerror="if(!this.dataset.alt){this.dataset.alt='1';this.src=this.src.replace(/\.png$/i,'.jpg');}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" />
+            <span class="hidden w-full h-full items-center justify-center text-sm tracking-wider">CCU</span>
+          </div>
+          <input type="file" accept="image/*" class="hidden" onchange="previewAvatar(event, 'avatar-ccu')" />
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white text-sm">Senior Divisional Manager Operations</h4>
+            <p class="text-xs font-semibold text-[#29ABE2]">Kolkata</p>
+          </div>
+        </label>
+
+        <!-- Aniket Kindre (Head – Pune) -->
+        <label class="card-hover cursor-pointer rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-5 flex items-center gap-4">
+          <div id="avatar-ak" class="w-16 h-16 rounded-xl bg-gradient-to-br from-[#2B328C] to-[#29ABE2] text-white font-bold flex items-center justify-center shrink-0 overflow-hidden">
+            <img src="team/Screenshot 2026-12-17 161338.png" alt="Aniket Kindre" class="w-full h-full object-cover object-top" onerror="if(!this.dataset.alt){this.dataset.alt='1';this.src=this.src.replace(/\.png$/i,'.jpg');}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" />
+            <span class="hidden w-full h-full items-center justify-center text-sm tracking-wider">AK</span>
+          </div>
+          <input type="file" accept="image/*" class="hidden" onchange="previewAvatar(event, 'avatar-ak')" />
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white text-sm">Aniket Kindre</h4>
+            <p class="text-xs font-semibold text-[#29ABE2]">Head &ndash; Pune</p>
+          </div>
+        </label>
+
+        <!-- Akanksh Ananth (Delhi) -->
+        <label class="card-hover cursor-pointer rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-5 flex items-center gap-4">
+          <div id="avatar-aa" class="w-16 h-16 rounded-xl bg-gradient-to-br from-[#2B328C] to-[#29ABE2] text-white font-bold flex items-center justify-center shrink-0 overflow-hidden">
+            <img src="team/Screenshot 2026-12-17 161502.png" alt="Akanksh Ananth" class="w-full h-full object-cover object-top" onerror="if(!this.dataset.alt){this.dataset.alt='1';this.src=this.src.replace(/\.png$/i,'.jpg');}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" />
+            <span class="hidden w-full h-full items-center justify-center text-sm tracking-wider">AA</span>
+          </div>
+          <input type="file" accept="image/*" class="hidden" onchange="previewAvatar(event, 'avatar-aa')" />
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white text-sm">Akanksh Ananth</h4>
+            <p class="text-xs font-semibold text-[#29ABE2]">Delhi</p>
+          </div>
+        </label>
+
+        <!-- Nilesh Surani (Ahmedabad) -->
+        <label class="card-hover cursor-pointer rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-5 flex items-center gap-4">
+          <div id="avatar-ns" class="w-16 h-16 rounded-xl bg-gradient-to-br from-[#2B328C] to-[#29ABE2] text-white font-bold flex items-center justify-center shrink-0 overflow-hidden">
+            <img src="team/Screenshot 2026-12-17 161510.png" alt="Nilesh Surani" class="w-full h-full object-cover object-top" onerror="if(!this.dataset.alt){this.dataset.alt='1';this.src=this.src.replace(/\.png$/i,'.jpg');}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" />
+            <span class="hidden w-full h-full items-center justify-center text-sm tracking-wider">NS</span>
+          </div>
+          <input type="file" accept="image/*" class="hidden" onchange="previewAvatar(event, 'avatar-ns')" />
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white text-sm">Nilesh Surani</h4>
+            <p class="text-xs font-semibold text-[#29ABE2]">Ahmedabad</p>
+          </div>
+        </label>
+
+        <!-- Mumbai Head Office -->
+        <label class="card-hover cursor-pointer rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-5 flex items-center gap-4">
+          <div id="avatar-hq" class="w-16 h-16 rounded-xl bg-[#29ABE2] text-slate-950 font-extrabold flex items-center justify-center shrink-0 overflow-hidden">
+            <img src="team/Screenshot 2026-12-17 160735.png" alt="Mumbai Head Office" class="w-full h-full object-cover object-top" onerror="if(!this.dataset.alt){this.dataset.alt='1';this.src=this.src.replace(/\.png$/i,'.jpg');}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" />
+            <span class="hidden w-full h-full items-center justify-center text-sm tracking-wider">HQ</span>
+          </div>
+          <input type="file" accept="image/*" class="hidden" onchange="previewAvatar(event, 'avatar-hq')" />
+          <div>
+            <h4 class="font-bold text-slate-900 dark:text-white text-sm">Mumbai Head Office</h4>
+            <p class="text-xs font-semibold text-[#29ABE2]">Chembur / Govandi East</p>
+          </div>
+        </label>
+      </div>
+
+      <!-- Team Culture & Field Operations Gallery (5 Group Photos) -->
+      <div class="mt-14 reveal" style="transition-delay: 120ms;">
+        <div class="text-center max-w-xl mx-auto mb-8">
+          <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#29ABE2]">People &amp; Operations</span>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1.5">Team &amp; Field Highlights</h3>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <!-- Group 1: Office Team -->
+          <div class="card-hover rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 shadow-sm">
+            <div class="aspect-[4/3] w-full bg-gradient-to-br from-[#2B328C] to-[#29ABE2] overflow-hidden relative">
+              <img src="team/Screenshot 2026-12-17 160735.png" alt="VRV Aircon Office Team" class="w-full h-full object-cover" onerror="if(!this.dataset.alt){this.dataset.alt='1';this.src=this.src.replace(/\.png$/i,'.jpg');}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" />
+              <div class="hidden w-full h-full items-center justify-center text-white font-bold text-xs tracking-wide px-2 text-center">Office Team</div>
+            </div>
+            <div class="p-3 text-center">
+              <p class="text-xs font-bold text-slate-900 dark:text-white">Office Team</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Mumbai HQ</p>
+            </div>
+          </div>
+
+          <!-- Group 2: Site Team -->
+          <div class="card-hover rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 shadow-sm">
+            <div class="aspect-[4/3] w-full bg-gradient-to-br from-[#2B328C] to-[#29ABE2] overflow-hidden relative">
+              <img src="team/Screenshot 2026-12-17 160851.png" alt="VRV Aircon Site Team" class="w-full h-full object-cover" onerror="if(!this.dataset.alt){this.dataset.alt='1';this.src=this.src.replace(/\.png$/i,'.jpg');}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" />
+              <div class="hidden w-full h-full items-center justify-center text-white font-bold text-xs tracking-wide px-2 text-center">Site Team</div>
+            </div>
+            <div class="p-3 text-center">
+              <p class="text-xs font-bold text-slate-900 dark:text-white">Site Team</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Project Execution</p>
+            </div>
+          </div>
+
+          <!-- Group 3: Team Lineup -->
+          <div class="card-hover rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 shadow-sm">
+            <div class="aspect-[4/3] w-full bg-gradient-to-br from-[#2B328C] to-[#29ABE2] overflow-hidden relative">
+              <img src="team/Screenshot 2026-12-17 160929.png" alt="VRV Aircon Team Lineup" class="w-full h-full object-cover" onerror="if(!this.dataset.alt){this.dataset.alt='1';this.src=this.src.replace(/\.png$/i,'.jpg');}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" />
+              <div class="hidden w-full h-full items-center justify-center text-white font-bold text-xs tracking-wide px-2 text-center">Team Lineup</div>
+            </div>
+            <div class="p-3 text-center">
+              <p class="text-xs font-bold text-slate-900 dark:text-white">Team Lineup</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Regional Squad</p>
+            </div>
+          </div>
+
+          <!-- Group 4: Training / Briefing Session -->
+          <div class="card-hover rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 shadow-sm">
+            <div class="aspect-[4/3] w-full bg-gradient-to-br from-[#2B328C] to-[#29ABE2] overflow-hidden relative">
+              <img src="team/Screenshot 2026-12-17 161925.png" alt="VRV Aircon Training & Briefing Session" class="w-full h-full object-cover" onerror="if(!this.dataset.alt){this.dataset.alt='1';this.src=this.src.replace(/\.png$/i,'.jpg');}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" />
+              <div class="hidden w-full h-full items-center justify-center text-white font-bold text-xs tracking-wide px-2 text-center">Training Session</div>
+            </div>
+            <div class="p-3 text-center">
+              <p class="text-xs font-bold text-slate-900 dark:text-white">Training Session</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Engineering Briefing</p>
+            </div>
+          </div>
+
+          <!-- Group 5: Field Technicians -->
+          <div class="card-hover rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 shadow-sm sm:col-span-2 lg:col-span-1">
+            <div class="aspect-[4/3] w-full bg-gradient-to-br from-[#2B328C] to-[#29ABE2] overflow-hidden relative">
+              <img src="team/Screenshot 2026-12-17 162139.png" alt="VRV Aircon Field Technicians" class="w-full h-full object-cover" onerror="if(!this.dataset.alt){this.dataset.alt='1';this.src=this.src.replace(/\.png$/i,'.jpg');}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" />
+              <div class="hidden w-full h-full items-center justify-center text-white font-bold text-xs tracking-wide px-2 text-center">Field Technicians</div>
+            </div>
+            <div class="p-3 text-center">
+              <p class="text-xs font-bold text-slate-900 dark:text-white">Field Technicians</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Service &amp; AMC</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 11. PROJECT EXCELLENCE ACROSS INDIA (#india-presence) ==================== -->
+  <section id="india-presence" class="py-16 sm:py-20 bg-slate-100/70 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-10 reveal">
+        <h2 class="text-2xl sm:text-4xl font-extrabold uppercase tracking-tight text-slate-900 dark:text-white">
+          Project Excellence Across India
+        </h2>
+        <p class="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#2B328C] dark:text-[#29ABE2] mt-2">
+          Delivering HVAC Solutions Across India's Major States and Metros
+        </p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-8 items-center">
+        <!-- Left: Interactive Leaflet.js Map + Legend -->
+        <div class="lg:col-span-6 reveal-left">
+          <div id="indiaMap" class="w-full h-[380px] sm:h-[430px] rounded-2xl border border-slate-200 dark:border-slate-700 shadow-md overflow-hidden"></div>
+          <div class="flex flex-wrap items-center justify-center gap-5 mt-4 text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span> Head Office
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-[#29ABE2] inline-block"></span> Regional Branch
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-white border-2 border-[#2B328C] inline-block"></span> Showroom / Warehouse / Spares
+            </span>
+          </div>
+        </div>
+
+        <!-- Right: Selected Branch Details Card -->
+        <div class="lg:col-span-6 reveal-right">
+          <div id="indiaBranchCard" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-md"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Pill Selector Buttons -->
+      <div id="indiaBranchPills" class="flex flex-wrap justify-center gap-2.5 mt-10 reveal"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 14. CONTACT FORM (#contact) ==================== -->
+  <section id="contact" class="py-16 sm:py-20 bg-white dark:bg-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+        <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#29ABE2]">Get in Touch</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mt-2">Request a Free HVAC Consultation</h2>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-8">
+        <form id="quoteForm" class="lg:col-span-7 bg-slate-50 dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-4 reveal-left">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="qName" class="block text-xs font-bold mb-1.5">Full Name *</label>
+              <input id="qName" type="text" required placeholder="Your name" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="qPhone" class="block text-xs font-bold mb-1.5">Phone Number *</label>
+              <input id="qPhone" type="tel" required placeholder="+91 98XXXXXXXX" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm" />
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="qCity" class="block text-xs font-bold mb-1.5">City</label>
+              <select id="qCity" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm">
+                <option>Mumbai</option>
+                <option>Pune</option>
+                <option>Delhi / Noida</option>
+                <option>Kolkata</option>
+                <option>Chennai</option>
+                <option>Bangalore</option>
+                <option>Ahmedabad</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div>
+              <label for="qType" class="block text-xs font-bold mb-1.5">Requirement Type</label>
+              <select id="qType" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm">
+                <option>Residential AC</option>
+                <option>Light Commercial (Cassette/Tower)</option>
+                <option>Commercial VRF / Ductable</option>
+                <option>Annual Maintenance Contract (AMC)</option>
+                <option>Career Application</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="qMsg" class="block text-xs font-bold mb-1.5">Project Details</label>
+            <textarea id="qMsg" rows="4" placeholder="Area in sq.ft., site status, or service requirement..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm"></textarea>
+          </div>
+          <button type="submit" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-[#2B328C] hover:bg-[#1E2469] text-white font-extrabold text-sm shadow-sm transition-colors">
+            Submit Inquiry
+          </button>
+        </form>
+
+        <div class="lg:col-span-5 rounded-3xl bg-gradient-to-br from-[#2B328C] to-[#0c4a6e] text-white p-6 sm:p-8 flex flex-col justify-between reveal-right">
+          <div class="space-y-4">
+            <h3 class="text-xl font-extrabold">Mumbai Head Office</h3>
+            <p class="text-sm text-slate-200 leading-relaxed">
+              805, D Wing, 8th Floor, New Raikar Chambers, Near Jain Temple, Govandi Station Road, Chembur Govandi East, Mumbai 400088
+            </p>
+            <div class="pt-3 border-t border-white/15 space-y-2 text-sm">
+              <div><span class="text-sky-200 font-semibold">POC:</span> Aniket Kindre</div>
+              <div><span class="text-sky-200 font-semibold">Phone:</span> <a href="tel:+919022252615" class="underline hover:text-sky-200">+91 9022252615</a></div>
+              <div><span class="text-sky-200 font-semibold">Email:</span> <a href="mailto:K.Venkatesan@vrvaircon.com" class="underline hover:text-sky-200 break-all">K.Venkatesan@vrvaircon.com</a></div>
+            </div>
+          </div>
+          <a href="https://wa.me/919022252615" target="_blank" rel="noopener noreferrer" class="mt-6 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition-colors">
+            Chat on WhatsApp Now
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 15. CORE VALUES: VRV CARES (#why-us) ==================== -->
+  <section id="why-us" class="py-16 sm:py-20 bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+        <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#29ABE2]">Why Us &bull; Core Values</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mt-2">VRV CARES</h2>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-3">Eight foundational principles guiding every calculation, project installation, and maintenance contract.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 reveal" style="transition-delay: 100ms;">
+        <div class="card-hover rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-6">
+          <div class="w-10 h-10 rounded-xl bg-[#2B328C] text-white font-extrabold flex items-center justify-center mb-4">V</div>
+          <h3 class="font-bold text-slate-900 dark:text-white">Versatility</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">Tailored HVAC solutions for residences, offices, retail, healthcare, and industrial spaces.</p>
+        </div>
+        <div class="card-hover rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-6">
+          <div class="w-10 h-10 rounded-xl bg-[#2B328C] text-white font-extrabold flex items-center justify-center mb-4">R</div>
+          <h3 class="font-bold text-slate-900 dark:text-white">Reliability</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">Consistent engineering quality, genuine equipment supply, and dependable on-time delivery.</p>
+        </div>
+        <div class="card-hover rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-6">
+          <div class="w-10 h-10 rounded-xl bg-[#2B328C] text-white font-extrabold flex items-center justify-center mb-4">V</div>
+          <h3 class="font-bold text-slate-900 dark:text-white">Visionary</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">Adopting energy-efficient VRF/VRV and smart inverter technologies for tomorrow.</p>
+        </div>
+        <div class="card-hover rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-6">
+          <div class="w-10 h-10 rounded-xl bg-[#29ABE2] text-slate-950 font-extrabold flex items-center justify-center mb-4">C</div>
+          <h3 class="font-bold text-slate-900 dark:text-white">Customer Service</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">End-to-end support from preliminary site survey to proactive post-warranty AMC care.</p>
+        </div>
+        <div class="card-hover rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-6">
+          <div class="w-10 h-10 rounded-xl bg-[#29ABE2] text-slate-950 font-extrabold flex items-center justify-center mb-4">A</div>
+          <h3 class="font-bold text-slate-900 dark:text-white">Accountability</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">Clear ownership of BOQs, timelines, budgets, and post-installation performance.</p>
+        </div>
+        <div class="card-hover rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-6">
+          <div class="w-10 h-10 rounded-xl bg-[#29ABE2] text-slate-950 font-extrabold flex items-center justify-center mb-4">R</div>
+          <h3 class="font-bold text-slate-900 dark:text-white">Respect</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">Valuing every client, architect, OEM partner, technician, and site stakeholder.</p>
+        </div>
+        <div class="card-hover rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-6">
+          <div class="w-10 h-10 rounded-xl bg-[#29ABE2] text-slate-950 font-extrabold flex items-center justify-center mb-4">E</div>
+          <h3 class="font-bold text-slate-900 dark:text-white">Ethics</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">Transparent pricing, honest equipment recommendations, and fair commercial practices.</p>
+        </div>
+        <div class="card-hover rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-6">
+          <div class="w-10 h-10 rounded-xl bg-[#29ABE2] text-slate-950 font-extrabold flex items-center justify-center mb-4">S</div>
+          <h3 class="font-bold text-slate-900 dark:text-white">Sustainability</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">Promoting eco-friendly refrigerants and low-power HVAC designs for a greener future.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 16. CLEAN FOOTER ==================== -->
+  <footer class="bg-slate-950 text-slate-300 border-t border-slate-800 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-8 items-start reveal">
+      <div class="flex items-center gap-3">
+        <svg class="w-10 h-10 shrink-0" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M59 31C48 18 28 19 19 32C11 44 13 60 25 71L54 98C57 101 62 101 65 98L69 94C64 89 58 84 53 79L41 67C37 63 37 56 41 52L59 34V31Z" fill="#2B328C" />
+          <path d="M61 31C72 18 92 19 101 32C109 44 107 60 95 71L66 98C63 101 58 101 55 98L48 91L79 60C83 56 83 49 79 45L61 34V31Z" fill="#29ABE2" />
+          <circle cx="28" cy="83" r="4.2" fill="#29ABE2" />
+          <circle cx="37" cy="91" r="4.2" fill="#29ABE2" />
+          <circle cx="46" cy="99" r="4.2" fill="#29ABE2" />
+        </svg>
+        <div>
+          <div class="font-extrabold text-white text-base">VRV Aircon</div>
+          <div class="text-xs text-slate-400">Your comfort is our priority</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold">
+        <a href="#home" class="hover:text-[#29ABE2]">Home</a>
+        <a href="#about" class="hover:text-[#29ABE2]">About</a>
+        <a href="#services" class="hover:text-[#29ABE2]">Services</a>
+        <a href="#verticals" class="hover:text-[#29ABE2]">Verticals</a>
+        <a href="#brands" class="hover:text-[#29ABE2]">Brands</a>
+        <a href="#clients" class="hover:text-[#29ABE2]">Clients</a>
+        <a href="#india-presence" class="hover:text-[#29ABE2]">India Map</a>
+        <a href="#contact" class="hover:text-[#29ABE2]">Contact</a>
+      </div>
+
+      <div class="text-xs text-slate-400 sm:col-span-2 lg:col-span-1 lg:text-right space-y-1">
+        <div>805, D Wing, 8th Floor, New Raikar Chambers, Chembur Govandi East, Mumbai 400088</div>
+        <div><a href="tel:+919022252615" class="hover:text-[#29ABE2]">+91 9022252615</a> &bull; <a href="mailto:K.Venkatesan@vrvaircon.com" class="hover:text-[#29ABE2]">K.Venkatesan@vrvaircon.com</a></div>
+        <div class="pt-1 text-slate-500">&copy; 2026 VRV Aircon. All Rights Reserved.</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp Quick-Connect Button -->
+  <a href="https://wa.me/919022252615" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" class="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-xl transition-transform hover:scale-105">
+    <span>WhatsApp</span>
+  </a>
+
+  <!-- Quote Confirmation Modal -->
+  <div id="quoteModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700 max-w-md w-full p-6 sm:p-8 shadow-2xl text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-300 font-extrabold text-2xl flex items-center justify-center mx-auto">&#10003;</div>
+      <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">Inquiry Received</h3>
+      <p id="quoteModalText" class="text-sm text-slate-600 dark:text-slate-300"></p>
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+        <a id="quoteWaLink" href="https://wa.me/919022252615" target="_blank" rel="noopener noreferrer" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition-colors">Send via WhatsApp</a>
+        <button type="button" onclick="closeQuoteModal()" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold text-xs transition-colors">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CLEAN, VALID JAVASCRIPT ==================== -->
+  <script>
+    // 1. Dark / Light Mode Toggle
+    (function () {
+      var btn = document.getElementById('themeToggle');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          document.documentElement.classList.toggle('dark');
+        });
+      }
+    })();
+
+    // 2. Mobile Menu Drawer
+    (function () {
+      var btn = document.getElementById('mobileMenuBtn');
+      var drawer = document.getElementById('mobileDrawer');
+      if (btn && drawer) {
+        btn.addEventListener('click', function () {
+          drawer.classList.toggle('hidden');
+        });
+        var links = drawer.querySelectorAll('.mobile-link');
+        links.forEach(function (link) {
+          link.addEventListener('click', function () {
+            drawer.classList.add('hidden');
+          });
+        });
+      }
+    })();
+
+    // 3. About Us Tabs
+    var aboutData = {
+      vision: '<p class="font-semibold text-[#2B328C] dark:text-[#29ABE2]">Our Vision</p><p>To promote and establish VRV Aircon as a trusted force and brand that delivers best-in-class HVAC design, products, solutions, and services by prioritizing the ultimate comfort of end customers.</p>',
+      mission: '<p class="font-semibold text-[#2B328C] dark:text-[#29ABE2]">Our Mission</p><p>To be victorious and lead responsibly across every residential, light-commercial, and commercial segment where we operate — delivering engineering-led execution and dependable service.</p>',
+      founder: '<p class="font-semibold text-[#2B328C] dark:text-[#29ABE2]">K Venkatesan &mdash; Founder</p><p>With over 34 years of exposure in the HVAC field, K Venkatesan has successfully led multiple business units of Carrier &amp; Midea group companies across India.</p>',
+      message: '<p class="font-semibold text-[#2B328C] dark:text-[#29ABE2]">Founder Message</p><p>Known for dedication and loyalty, VRV Aircon was started in 2021 to build a bright, responsible team of HVAC engineers who deliver genuine comfort while contributing to sustainable development.</p>'
+    };
+    function switchAboutTab(key) {
+      var content = document.getElementById('aboutTabContent');
+      if (content && aboutData[key]) {
+        content.innerHTML = aboutData[key];
+      }
+      var tabs = document.querySelectorAll('.about-tab');
+      tabs.forEach(function (t) {
+        t.className = 'about-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors';
+      });
+      var active = document.getElementById('tab-' + key);
+      if (active) {
+        active.className = 'about-tab px-4 py-2 rounded-xl text-xs font-bold bg-[#2B328C] text-white transition-colors';
+      }
+    }
+    switchAboutTab('vision');
+
+    // 4. Interactive AC Tonnage Calculator
+    function updateCalculator() {
+      var areaEl = document.getElementById('calcArea');
+      var peopleEl = document.getElementById('calcPeople');
+      var floorEl = document.getElementById('calcFloor');
+      var sunEl = document.getElementById('calcSun');
+      if (!areaEl || !peopleEl || !floorEl || !sunEl) return;
+
+      var area = parseFloat(areaEl.value) || 450;
+      var people = parseFloat(peopleEl.value) || 6;
+      var floorFactor = parseFloat(floorEl.value) || 1.0;
+      var sunFactor = parseFloat(sunEl.value) || 1.0;
+
+      document.getElementById('calcAreaVal').textContent = area + ' sq. ft.';
+      document.getElementById('calcPeopleVal').textContent = people + (people === 1 ? ' person' : ' people');
+
+      var baseTR = (area / 140) + (people * 0.08);
+      var totalTR = Math.max(0.8, baseTR * floorFactor * sunFactor);
+      document.getElementById('calcResultTR').textContent = totalTR.toFixed(1);
+
+      var sysEl = document.getElementById('calcSystem');
+      var noteEl = document.getElementById('calcNote');
+      if (totalTR <= 2.2) {
+        sysEl.textContent = 'Split Inverter AC';
+        noteEl.textContent = 'Best suited for individual bedrooms, cabins, and compact rooms.';
+      } else if (totalTR <= 4.5) {
+        sysEl.textContent = 'Cassette / Ductable AC';
+        noteEl.textContent = 'Ideal for offices, showrooms, and open-plan commercial interiors.';
+      } else if (totalTR <= 10.0) {
+        sysEl.textContent = 'Ductable / Multi-Unit Commercial AC';
+        noteEl.textContent = 'Balanced cooling distribution across larger floors and retail spaces.';
+      } else {
+        sysEl.textContent = 'VRF / VRV Central System';
+        noteEl.textContent = 'High-efficiency multi-zone climate control for commercial buildings and large residences.';
+      }
+    }
+    updateCalculator();
+
+    // 5. Filterable Verticals
+    function filterVerticals(cat) {
+      var btns = document.querySelectorAll('.vert-btn');
+      btns.forEach(function (b) {
+        var isActive = b.getAttribute('data-filter') === cat;
+        b.className = isActive
+          ? 'vert-btn px-4 py-2 rounded-full text-xs font-bold bg-[#2B328C] text-white transition-colors'
+          : 'vert-btn px-4 py-2 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors';
+      });
+      var cards = document.querySelectorAll('.vert-card');
+      cards.forEach(function (c) {
+        var match = cat === 'all' || c.getAttribute('data-cat') === cat;
+        c.style.display = match ? 'block' : 'none';
+      });
+    }
+
+    // 6. Enterprise Clients Marquee (All 31 Clients — Hybrid Local Image + Compact Inline SVG/Badge Fallback)
+    var CLIENTS_LIST = [
+      'Credit Saison', 'Heritage Builders', 'Shapoorji Pallonji', 'Bhakti Vedanta',
+      'The Souled Store', 'Theobroma', 'Grihum Housing', 'Durian', 'Luxélan',
+      'Jaipur Rugs', 'Chinese Wok', 'Truhome Finance', 'Tata 1mg', 'VIP',
+      'Zurich Kotak', 'Reliance Industries', 'SVC Co-operative Bank', 'Metropolis',
+      'Dr Lal PathLabs', 'Aditya Birla Group', 'Times of India', 'L&T', 'Prestige',
+      'Chola', 'YES Bank', 'OYO', 'Flipkart', 'Akbar Travels', 'Thomas Cook',
+      'Jana Small Finance Bank', 'SBI Mutual Fund'
+    ];
+
+    var clientLogos = {
+      'Credit Saison': '<svg viewBox="0 0 116 32" class="h-7 w-auto" aria-label="Credit Saison"><rect x="1" y="1" width="114" height="14" rx="2" fill="#0d47a1"/><rect x="1" y="16" width="114" height="14" rx="2" fill="#1b9e4b"/><text x="58" y="11" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="700" font-family="Inter, sans-serif">CREDIT SAISON</text><text x="58" y="26" text-anchor="middle" fill="#ffffff" font-size="8" font-weight="700" font-family="Inter, sans-serif">GROUP</text></svg>',
+      'Heritage Builders': '<span class="inline-flex items-center gap-1.5 font-bold tracking-wide text-xs text-[#5c4028] dark:text-amber-300"><span class="px-1.5 py-0.5 rounded bg-[#7a5c3a] text-white text-[10px]">HB</span>HERITAGE</span>',
+      'Shapoorji Pallonji': '<span class="inline-flex items-center gap-1 font-extrabold text-xs"><span class="text-[#0b57a4]">SP</span><span class="text-[#0093d8]">Pallonji</span></span>',
+      'Bhakti Vedanta': '<span class="inline-flex items-center gap-1.5 font-semibold text-xs text-[#1a3c7a] dark:text-sky-300"><span class="w-2 h-2 rounded-full bg-[#d9534f]"></span>Bhakti Vedanta</span>',
+      'The Souled Store': '<span class="px-2.5 py-1 rounded-md bg-[#e52d27] text-white font-bold text-xs tracking-tight">The Souled Store</span>',
+      'Theobroma': '<span class="px-2.5 py-1 rounded bg-[#f7c5be] text-[#5a3e2b] font-serif italic font-bold text-xs border border-[#c99b63]">theobroma</span>',
+      'Grihum Housing': '<span class="inline-flex items-center gap-1 font-bold text-xs"><span class="text-[#e53935]">&#9650;</span><span class="text-[#0b57a4] dark:text-sky-300">GRIHUM</span></span>',
+      'Durian': '<span class="px-3 py-1 rounded-full bg-[#fbf0be] text-[#222] font-serif italic font-bold text-xs border border-[#222]/30">Durian</span>',
+      'Luxélan': '<span class="px-2.5 py-1 rounded bg-[#111] text-[#f3cfa8] tracking-[0.2em] text-[11px] font-medium">LUXÉLAN</span>',
+      'Jaipur Rugs': '<span class="text-xs font-medium tracking-[0.2em] uppercase text-slate-900 dark:text-slate-100">JAIPUR RUGS</span>',
+      'Chinese Wok': '<span class="px-2.5 py-1 rounded bg-[#e53924] text-white font-extrabold text-[10px] tracking-wide inline-flex items-center gap-1.5"><span class="px-1 py-0.5 rounded bg-[#f9b218] text-[#222] text-[8.5px]">WOK</span>CHINESE WOK</span>',
+      'Truhome Finance': '<span class="inline-flex items-center gap-1.5 font-bold text-xs text-[#19479c] dark:text-sky-300"><span class="px-1 py-0.5 border-2 border-[#f37b1d] text-[9px]">TH</span>Truhome</span>',
+      'Tata 1mg': '<span class="inline-flex items-center gap-1.5 font-extrabold text-xs text-slate-900 dark:text-white"><span class="px-1.5 py-0.5 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-[9.5px]">1mg</span>TATA 1mg</span>',
+      'VIP': '<span class="px-2.5 py-1 rounded bg-[#e31824] text-white font-black italic text-xs tracking-wider">VIP</span>',
+      'Zurich Kotak': '<span class="inline-flex items-center gap-1 text-xs font-bold"><span class="text-[#0066b2]">Zurich</span><span class="text-[#e31824]">Kotak</span></span>',
+      'Reliance Industries': '<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900 dark:text-slate-100"><span class="w-2.5 h-2.5 rounded-full bg-[#b9964a]"></span>Reliance</span>',
+      'SVC Co-operative Bank': '<span class="px-2 py-1 rounded bg-[#0072bc] text-white font-bold text-[10px] tracking-wide">SVC BANK</span>',
+      'Metropolis': '<span class="px-2.5 py-1 rounded bg-[#189447] text-white font-bold text-[10.5px] tracking-wider">METROPOLIS</span>',
+      'Dr Lal PathLabs': '<span class="px-2.5 py-1 rounded bg-[#fbd13a] text-[#17469e] font-serif italic font-bold text-xs">Dr Lal PathLabs</span>',
+      'Aditya Birla Group': '<span class="inline-flex items-center gap-1.5 text-xs font-bold text-[#9e1b24] dark:text-rose-300"><span class="w-2.5 h-2.5 rotate-45 bg-[#f39200] inline-block"></span>Aditya Birla</span>',
+      'Times of India': '<span class="px-2.5 py-1 rounded-md bg-[#d91e18] text-white font-serif font-bold text-xs tracking-wider">TOI</span>',
+      'L&T': '<span class="inline-flex items-center justify-center w-8 h-8 rounded-full border-2 border-[#0b4f8a] text-[#0b4f8a] dark:border-sky-400 dark:text-sky-300 font-black italic text-[10px] leading-none">L&amp;T</span>',
+      'Prestige': '<span class="px-2.5 py-1 rounded bg-[#e31e24] text-white font-serif font-bold text-xs tracking-tight border-b-2 border-[#1c1c1c]">Prestige</span>',
+      'Chola': '<span class="inline-flex items-center gap-1 text-xs font-serif font-bold text-slate-900 dark:text-white"><span class="text-[#d91e18]">&#10022;</span>Chola</span>',
+      'YES Bank': '<span class="inline-flex items-center gap-1 text-xs font-extrabold tracking-tight"><span class="text-[#d91e24]">&#10003;</span><span class="text-[#004c97] dark:text-sky-300">YES BANK</span></span>',
+      'OYO': '<span class="px-2.5 py-0.5 rounded bg-[#ee2e24] text-white font-black text-xs tracking-wider">OYO</span>',
+      'Flipkart': '<span class="inline-flex items-center gap-1 text-xs font-bold"><span class="text-[#2874f0] italic">Flipkart</span><span class="px-1 py-0.5 rounded bg-[#ffe500] text-[#2874f0] font-black text-[9.5px]">f</span></span>',
+      'Akbar Travels': '<span class="inline-flex items-center gap-1 text-xs font-bold"><span class="text-[#d9232e]">akbar</span><span class="text-[#184a8c] dark:text-sky-300">travels</span></span>',
+      'Thomas Cook': '<span class="inline-flex items-center gap-1.5 text-xs font-bold text-[#0b539c] dark:text-sky-300"><span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#0b539c] text-[#ffd200] text-[8.5px] font-black">TC</span>Thomas Cook</span>',
+      'Jana Small Finance Bank': '<span class="px-2.5 py-1 rounded bg-[#d91c7d] text-white font-extrabold text-[10px] tracking-wide inline-flex items-center gap-1"><span class="text-[#fdb913]">J</span>JANA</span>',
+      'SBI Mutual Fund': '<span class="inline-flex items-center gap-1.5"><svg viewBox="0 0 36 36" class="h-5 w-5 shrink-0" aria-hidden="true"><circle cx="18" cy="10" r="6" fill="#0072bc"/><circle cx="18" cy="10" r="1.5" fill="#fff"/><rect x="17.2" y="10" width="1.6" height="5" fill="#fff"/><circle cx="11" cy="20" r="6" fill="#0072bc"/><circle cx="11" cy="20" r="1.5" fill="#fff"/><rect x="10.2" y="20" width="1.6" height="5" fill="#fff"/><circle cx="25" cy="20" r="6" fill="#0072bc"/><circle cx="25" cy="20" r="1.5" fill="#fff"/><rect x="24.2" y="20" width="1.6" height="5" fill="#fff"/><path d="M18 16v14l-5 2h10l-5-2V16z" fill="#0072bc"/></svg><span class="text-[10.5px] font-black tracking-tight text-slate-900 dark:text-white leading-none">SBI MUTUAL FUND</span></span>'
+    };
+
+    function clientSlug(name) {
+      return name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    }
+
+    function renderClientMarquee() {
+      var track = document.getElementById('clientMarquee');
+      if (!track) return;
+      var html = '';
+      CLIENTS_LIST.concat(CLIENTS_LIST).forEach(function (name) {
+        var slug = clientSlug(name);
+        var fallback = clientLogos[name] || ('<span class="text-xs font-bold text-slate-700 dark:text-slate-200">' + name + '</span>');
+        html +=
+          '<div class="shrink-0 h-14 px-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-center whitespace-nowrap">' +
+            '<img src="clients/' + slug + '.png" alt="' + name + '" class="max-h-9 w-auto object-contain" onload="this.nextElementSibling.style.display=\'none\'" onerror="this.style.display=\'none\'" />' +
+            '<div class="client-fallback flex items-center justify-center">' + fallback + '</div>' +
+          '</div>';
+      });
+      track.innerHTML = html;
+    }
+    renderClientMarquee();
+
+    // 7. Team Avatar Local Photo Upload Preview
+    function previewAvatar(event, targetId) {
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        var el = document.getElementById(targetId);
+        if (el) {
+          el.innerHTML = '<img src="' + e.target.result + '" alt="Team photo" class="w-full h-full object-cover object-top" />';
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // 8. Interactive India Presence Map (Leaflet.js — Esri World Light Gray Base + Reference)
+    var indiaBranches = [
+      { key: 'mumbai', label: 'Mumbai HQ', name: 'Mumbai — Head Office', badge: 'Head Office', type: 'hq', lat: 19.0544, lng: 72.9125, address: '805, D Wing, 8th Floor, New Raikar Chambers, Near Jain Temple, Govandi Station Road, Chembur Govandi East, Mumbai 400088', poc: 'Aniket Kindre', phone: '+91 9022252615', phoneRaw: '9022252615', email: 'K.Venkatesan@vrvaircon.com' },
+      { key: 'pune', label: 'Pune', name: 'Pune Regional Office', badge: 'Regional Branch', type: 'branch', lat: 18.5289, lng: 73.8744, address: '2nd Floor, Office, Sohrab Hall, 227 Tadiwala Rd, Near Station, Sangamvadi, Pune 411001', poc: 'Aniket Kindre', phone: '+91 9022252615', phoneRaw: '9022252615', email: 'aniket.kindre@vrvaircon.com' },
+      { key: 'delhi', label: 'Delhi / Noida', name: 'Delhi / Noida Office', badge: 'Regional Branch', type: 'branch', lat: 28.6279, lng: 77.3649, address: '3rd Floor, Office No. 302, Building H-214, Sector 63, Noida 201301', poc: 'Akanksh Ananth', phone: '+91 9962840536', phoneRaw: '9962840536', email: 'akanksh.ananth@vrvaircon.com' },
+      { key: 'kolkata', label: 'Kolkata', name: 'Kolkata Regional Office', badge: 'Regional Branch', type: 'branch', lat: 22.5150, lng: 88.3930, address: 'Plot No. 125, Block-GE, Ground Floor, Rajdanga Main Road, Next to Vivanta Hotel, EM Bypass, Kolkata 700107', poc: 'Rema Menon', phone: '+91 9831098608', phoneRaw: '9831098608', email: 'rema.menon@vrvaircon.com' },
+      { key: 'chennai', label: 'Chennai', name: 'Chennai Regional Office', badge: 'Regional Branch', type: 'branch', lat: 13.0418, lng: 80.2341, address: 'No. 1 Ramachandra Street, 1st Floor, T Nagar, Chennai 600017', poc: 'Akanksh Ananth', phone: '+91 9962840536', phoneRaw: '9962840536', email: 'akanksh.ananth@vrvaircon.com' },
+      { key: 'bangalore', label: 'Bangalore', name: 'Bangalore Regional Office', badge: 'Regional Branch', type: 'branch', lat: 12.9716, lng: 77.6070, address: 'Office No. 402, Brigade Towers, 135 Brigade Road, Bangalore 560025', poc: 'Sushmit Chakraborty', phone: '+91 9686662176', phoneRaw: '9686662176', email: 'sushmit.chakraborty@vrvaircon.com' },
+      { key: 'ahmedabad', label: 'Ahmedabad', name: 'Ahmedabad Regional Office', badge: 'Regional Branch', type: 'branch', lat: 22.9962, lng: 72.5996, address: '303 Achyut Apartment, Maninagar, Ahmedabad 380008', poc: 'Nilesh Surani', phone: '+91 9979878127', phoneRaw: '9979878127', email: 'nilesh.surani@vrvaircon.com' },
+      { key: 'showroom', label: 'Showroom', name: 'Airstage Gallery Showroom', badge: 'Showroom', type: 'facility', lat: 19.0585, lng: 72.9185, address: 'Shop No. 2, Thapar Suburbia, NG Acharya Marg, Govandi East, Mumbai 400088', poc: 'Showroom Desk', phone: '+91 9022252615', phoneRaw: '9022252615', email: 'K.Venkatesan@vrvaircon.com' },
+      { key: 'warehouse', label: 'Warehouse', name: 'Bhiwandi Warehouse', badge: 'Warehouse', type: 'facility', lat: 19.3002, lng: 73.0635, address: 'Starex Logistics India Pvt Ltd, Bldg D3-B, Unit 1-17, Richland Commercial HUB, NH-3, Vadpe, Bhiwandi 421302', poc: 'Logistics & Operations', phone: '+91 9022252615', phoneRaw: '9022252615', email: 'K.Venkatesan@vrvaircon.com' },
+      { key: 'spares', label: 'Spare Centre', name: 'Govandi Spare Centre', badge: 'Spare Centre', type: 'facility', lat: 19.0480, lng: 72.9150, address: 'Lidka Seth, Wadikaw Co. Road, Govandi, Mumbai 400088', poc: 'Service & Spares Desk', phone: '+91 9022252615', phoneRaw: '9022252615', email: 'K.Venkatesan@vrvaircon.com' }
+    ];
+
+    var vrvMap = null;
+    var vrvMarkers = {};
+
+    function createPinIcon(b, isActive) {
+      var size = b.type === 'hq' ? (isActive ? 20 : 16) : (b.type === 'branch' ? (isActive ? 17 : 13) : (isActive ? 15 : 12));
+      var bg = b.type === 'hq' ? '#ef4444' : (b.type === 'branch' ? '#29ABE2' : '#ffffff');
+      var border = b.type === 'facility' ? '3px solid #2B328C' : '2.5px solid #ffffff';
+      var pulseColor = b.type === 'hq' ? '#ef4444' : (b.type === 'branch' ? '#29ABE2' : '#2B328C');
+      var showPulse = isActive || b.type === 'hq';
+      var pulseHtml = showPulse
+        ? '<span class="vrv-pin-ring" style="width:' + size + 'px;height:' + size + 'px;background:' + pulseColor + ';"></span>'
+        : '';
+      var html =
+        '<div class="vrv-pin-wrap" style="width:28px;height:28px;">' +
+          pulseHtml +
+          '<span class="vrv-pin-dot" style="width:' + size + 'px;height:' + size + 'px;background:' + bg + ';border:' + border + ';box-shadow:0 2px 6px rgba(15,23,42,0.35);"></span>' +
+        '</div>';
+      return L.divIcon({
+        html: html,
+        className: '',
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+      });
+    }
+
+    function initIndiaMap() {
+      var mapEl = document.getElementById('indiaMap');
+      if (!mapEl || typeof L === 'undefined') return;
+
+      vrvMap = L.map('indiaMap', {
+        center: [22.5, 79.0],
+        zoom: 5,
+        minZoom: 4,
+        maxZoom: 15,
+        scrollWheelZoom: false
+      });
+
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 16
+      }).addTo(vrvMap);
+
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 16
+      }).addTo(vrvMap);
+
+      indiaBranches.forEach(function (b) {
+        var marker = L.marker([b.lat, b.lng], {
+          icon: createPinIcon(b, b.key === 'mumbai'),
+          title: b.name
+        }).addTo(vrvMap);
+        marker.on('click', function () {
+          renderIndiaPresence(b.key, true);
+        });
+        vrvMarkers[b.key] = marker;
+      });
+    }
+
+    function renderIndiaPresence(activeKey, shouldPan) {
+      var selected = indiaBranches.find(function (b) { return b.key === activeKey; }) || indiaBranches[0];
+      var cardEl = document.getElementById('indiaBranchCard');
+      var pillsEl = document.getElementById('indiaBranchPills');
+      if (!cardEl || !pillsEl) return;
+
+      if (vrvMap) {
+        indiaBranches.forEach(function (b) {
+          if (vrvMarkers[b.key]) {
+            vrvMarkers[b.key].setIcon(createPinIcon(b, b.key === selected.key));
+          }
+        });
+        if (shouldPan) {
+          vrvMap.flyTo([selected.lat, selected.lng], selected.type === 'facility' ? 12 : 6, { duration: 0.7 });
+        }
+      }
+
+      var badgeCls = selected.type === 'hq'
+        ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
+        : (selected.type === 'branch'
+          ? 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300'
+          : 'bg-indigo-100 text-[#2B328C] dark:bg-indigo-900/40 dark:text-indigo-200');
+      var mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(selected.address);
+
+      cardEl.innerHTML =
+        '<div class="space-y-4">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ' + badgeCls + '">' + selected.badge + '</span>' +
+            '<span class="text-xs font-semibold text-slate-400">VRV Aircon India</span>' +
+          '</div>' +
+          '<h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">' + selected.name + '</h3>' +
+          '<p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">' + selected.address + '</p>' +
+          '<div class="pt-3 border-t border-slate-100 dark:border-slate-800 text-sm">' +
+            '<span class="text-slate-500 dark:text-slate-400 font-semibold">POC:</span> <strong class="text-slate-900 dark:text-white">' + selected.poc + '</strong>' +
+          '</div>' +
+          '<div class="grid sm:grid-cols-2 gap-2.5">' +
+            '<a href="tel:+91' + selected.phoneRaw + '" class="px-4 py-2.5 rounded-xl bg-[#2B328C] hover:bg-[#1E2469] text-white text-xs font-bold text-center transition-colors">Call ' + selected.phone + '</a>' +
+            '<a href="mailto:' + selected.email + '" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white text-xs font-bold text-center break-all transition-colors">' + selected.email + '</a>' +
+          '</div>' +
+          '<a href="' + mapsUrl + '" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#29ABE2] text-[#2B328C] dark:text-[#7DD3FC] hover:bg-[#29ABE2]/10 text-xs font-extrabold transition-colors">' +
+            'Get Directions on Google Maps' +
+          '</a>' +
+        '</div>';
+
+      pillsEl.innerHTML = '';
+      indiaBranches.forEach(function (b) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = b.label;
+        btn.className = b.key === selected.key
+          ? 'px-3.5 py-2 rounded-full text-xs font-bold bg-[#2B328C] text-white shadow-sm transition-colors'
+          : 'px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-[#29ABE2] transition-colors';
+        btn.onclick = function () {
+          renderIndiaPresence(b.key, true);
+        };
+        pillsEl.appendChild(btn);
+      });
+    }
+
+    initIndiaMap();
+    renderIndiaPresence('mumbai', false);
+
+    // 9. FAQs Accordion
+    var faqs = [
+      { q: 'How do I choose between a Split AC, Cassette AC, Ductable AC, and VRF/VRV system?', a: 'Split ACs suit individual rooms under ~2.2 TR. Cassette and Ductable units are ideal for open offices, retail stores, and showrooms (2.5–5.5 TR). VRF/VRV systems deliver optimal energy efficiency and individual zone control for large residences and multi-floor commercial buildings.' },
+      { q: 'Do you perform heat load calculations before recommending AC capacity?', a: 'Yes. Every project begins with a preliminary site visit and engineering heat load calculation factoring room area, ceiling height, occupancy, glass exposure, and ambient temperatures.' },
+      { q: 'Which AC brands does VRV Aircon supply and install?', a: 'We work across leading OEM brands including O General, Toshiba, Mitsubishi Electric, Hitachi, Carrier, Blue Star, Daikin, Samsung, and Midea.' },
+      { q: 'What is covered under your Annual Maintenance Contracts (AMC)?', a: 'We offer both comprehensive and non-comprehensive AMCs covering scheduled preventive servicing, coil cleaning, refrigerant pressure checks, electrical inspections, and priority breakdown support.' },
+      { q: 'Which cities do you serve across India?', a: 'We operate directly out of Mumbai HQ (Chembur/Govandi), Pune, Delhi/Noida, Kolkata, Chennai, Bangalore, and Ahmedabad — backed by our Bhiwandi warehouse and Govandi spare centre.' }
+    ];
+    (function () {
+      var list = document.getElementById('faqList');
+      if (!list) return;
+      faqs.forEach(function (item, idx) {
+        var wrap = document.createElement('div');
+        wrap.className = 'rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 overflow-hidden';
+        wrap.innerHTML =
+          '<button type="button" onclick="toggleFaq(' + idx + ')" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm text-slate-900 dark:text-white">' +
+            '<span>' + item.q + '</span>' +
+            '<span id="faqIcon-' + idx + '" class="text-[#29ABE2] text-lg font-bold shrink-0">+</span>' +
+          '</button>' +
+          '<div id="faqBody-' + idx + '" class="hidden px-5 pb-4 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">' + item.a + '</div>';
+        list.appendChild(wrap);
+      });
+    })();
+    function toggleFaq(idx) {
+      var body = document.getElementById('faqBody-' + idx);
+      var icon = document.getElementById('faqIcon-' + idx);
+      if (!body || !icon) return;
+      var hidden = body.classList.toggle('hidden');
+      icon.textContent = hidden ? '+' : '−';
+    }
+
+    // 10. Quote Form & Confirmation Modal
+    (function () {
+      var form = document.getElementById('quoteForm');
+      if (!form) return;
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = document.getElementById('qName').value.trim();
+        var phone = document.getElementById('qPhone').value.trim();
+        var city = document.getElementById('qCity').value;
+        var type = document.getElementById('qType').value;
+        var msg = document.getElementById('qMsg').value.trim();
+
+        var summary = 'Hello VRV Aircon, my name is ' + name + ' (' + phone + '). City: ' + city + '. Requirement: ' + type + (msg ? '. Details: ' + msg : '');
+        document.getElementById('quoteModalText').textContent = 'Thank you, ' + name + '. Our ' + city + ' team will contact you shortly on ' + phone + '.';
+        document.getElementById('quoteWaLink').href = 'https://wa.me/919022252615?text=' + encodeURIComponent(summary);
+        document.getElementById('quoteModal').classList.remove('hidden');
+        form.reset();
+      });
+    })();
+    function closeQuoteModal() {
+      var modal = document.getElementById('quoteModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    // 11. Smooth Scroll-Reveal Observer
+    (function () {
+      var revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+      if (!revealEls.length) return;
+      if (!('IntersectionObserver' in window)) {
+        revealEls.forEach(function (el) {
+          el.classList.add('is-visible');
+        });
+        return;
+      }
+      var observer = new IntersectionObserver(function (entries, obs) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.12,
+        rootMargin: '0px 0px -40px 0px'
+      });
+      revealEls.forEach(function (el) {
+        observer.observe(el);
+      });
+    })();
+  </script>
+</body>
+</html>
